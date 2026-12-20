@@ -11,7 +11,12 @@ jobs:
       - name: Build both pots with cobol2rust
         run: |
           docker build -q -t pot-uring . > /dev/null
+          cp pot.cbl /tmp/pot-uring.cbl
           cp probe/pot-epoll.cbl pot.cbl && docker build -q -t pot-epoll . > /dev/null
+          cp probe/pot-off.cbl pot.cbl && docker build -q -t pot-off . > /dev/null
+          cp /tmp/pot-uring.cbl pot.cbl
           for t in pot-uring pot-epoll; do id=$(docker create $t); docker cp $id:/pot probe/$t; docker rm $id > /dev/null; done
-      - name: epoll against io_uring on this kernel
-        run: probe/run.sh
+      - name: The CI check's way, shared CPUs
+        run: |
+          sudo apt-get install -y -q wrk > /dev/null
+          probe/shared.sh
