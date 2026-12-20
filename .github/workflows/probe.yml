@@ -1,0 +1,17 @@
+name: probe
+on:
+  push:
+    branches: [uring-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both pots with cobol2rust
+        run: |
+          docker build -q -t pot-uring . > /dev/null
+          cp probe/pot-epoll.cbl pot.cbl && docker build -q -t pot-epoll . > /dev/null
+          for t in pot-uring pot-epoll; do id=$(docker create $t); docker cp $id:/pot probe/$t; docker rm $id > /dev/null; done
+      - name: epoll against io_uring on this kernel
+        run: probe/run.sh
