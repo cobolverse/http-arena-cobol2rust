@@ -3,8 +3,8 @@ FROM rust:1-slim-trixie AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
-ARG COBFRONT_REV=1bc9311737481d66eec781391247ec873ee7fa70
-ARG COBOL2RUST_REV=b8acbfc90594a262a2fb1ba9b30e57a62447916f
+ARG COBFRONT_REV=a00c5be3c95c392696cd5bad070a9ee772aa3580
+ARG COBOL2RUST_REV=2b05cbe5d7ab9cf6dce46d6553b2f084d988c3ed
 RUN git clone -q https://github.com/cobolverse/cobfront /cobfront \
  && git -C /cobfront checkout -q $COBFRONT_REV \
  && cargo build -q --release --manifest-path /cobfront/Cargo.toml
